@@ -143,7 +143,16 @@ async function startAR(): Promise<void> {
     audio.startAmbient();
     toMenu();
   } catch (e) {
-    hud.toast('Could not start AR: ' + (e instanceof Error ? e.message : String(e)), 5000);
+    const name = e instanceof DOMException ? e.name : '';
+    if (name === 'NotSupportedError') {
+      hud.toast('AR is not supported by this browser or phone. Use Chrome on an ARCore Android phone, or choose Simulator Mode.', 6000);
+    } else if (name === 'NotAllowedError') {
+      hud.toast('Camera permission was denied. Allow camera access, then try START AR again.', 6000);
+    } else if (name === 'SecurityError') {
+      hud.toast('AR needs a secure HTTPS page. Open this app over HTTPS, then try again.', 6000);
+    } else {
+      hud.toast('Could not start AR on this phone. Make sure Chrome is updated and use Simulator Mode as a fallback.', 6000);
+    }
   }
 }
 

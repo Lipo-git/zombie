@@ -27,7 +27,7 @@ WebXR only works on **HTTPS or localhost**. Pick one:
 1. `npm run dev:https`, then open `https://<your-laptop-ip>:5173` in phone Chrome.
 2. Accept the self-signed certificate warning (Advanced > Proceed), then **START AR**.
 
-**C. Deploy** — `npm run build`, upload the `dist/` folder to any HTTPS host (Hostinger, Netlify, GitHub Pages).
+**C. Deploy to Vercel** — import this GitHub repository in Vercel, keep the default Vite build settings, and deploy. Vercel provides HTTPS automatically. Open the generated `*.vercel.app` URL in Android Chrome; WebXR requires HTTPS.
 
 ## 3. How to play
 **Edit mode (once):** tape an **X** on the floor. Stand on it, face along a wall, aim the dot at the floor.
