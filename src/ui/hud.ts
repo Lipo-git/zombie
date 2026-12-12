@@ -3,6 +3,7 @@ export type Screen = 'home' | 'menu' | 'edit' | 'align' | 'play' | 'over';
 export interface Handlers {
   startAR(): void;
   startSim(): void;
+  startCameraSim(): void;
   toEdit(): void;
   toAlign(): void;
   exit(): void;
@@ -78,7 +79,8 @@ export class Hud {
     this.supportEl = el('p', 'note', home, 'Checking AR support...');
     this.button(home, 'START AR', () => h.startAR(), 'danger');
     this.button(home, 'SIMULATOR MODE', () => h.startSim());
-    el('p', 'note small', home, 'AR needs Chrome on an ARCore Android phone. No camera image ever leaves your phone.');
+    this.button(home, 'WEBCAM SIMULATOR', () => h.startCameraSim());
+    el('p', 'note small', home, 'AR needs a compatible phone. Webcam Simulator shows your camera locally, without AR tracking or uploading video.');
 
     // ----- menu -----
     const menu = this.screen('menu', 'center');

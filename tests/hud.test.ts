@@ -4,7 +4,7 @@ import { Hud, type Handlers } from '../src/ui/hud';
 
 function makeHandlers(): Handlers {
   const names: (keyof Handlers)[] = [
-    'startAR', 'startSim', 'toEdit', 'toAlign', 'exit', 'setOrigin', 'addCorner', 'closeOutline', 'addDoor',
+    'startAR', 'startSim', 'startCameraSim', 'toEdit', 'toAlign', 'exit', 'setOrigin', 'addCorner', 'closeOutline', 'addDoor',
     'addWindow', 'undo', 'wider', 'narrower', 'save', 'back', 'alignStart', 'fireDown', 'fireUp', 'reload',
     'nextGun', 'quit', 'repair', 'heal', 'ammo', 'rifle', 'shotgun', 'skip', 'toggleMute',
   ];
@@ -34,6 +34,7 @@ describe('HUD wiring', () => {
 
     click('START AR', 'startAR');
     click('SIMULATOR MODE', 'startSim');
+    click('WEBCAM SIMULATOR', 'startCameraSim');
     click('EDIT HOUSE LAYOUT', 'toEdit');
     click('PLAY', 'toAlign');
     click('EXIT', 'exit');

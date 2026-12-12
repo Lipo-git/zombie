@@ -1,10 +1,12 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #0b0b10; overflow: hidden; font-family: system-ui, sans-serif; color: #fff; }
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+canvas { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+.camera-preview { display: none; position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera-preview.active { display: block; }
 
 /* The overlay must be transparent so the camera feed shows through. Only .ui elements take touches. */
-#overlay { position: fixed; inset: 0; pointer-events: none; background: transparent; user-select: none; -webkit-user-select: none; overflow: hidden; }
+#overlay { position: fixed; inset: 0; z-index: 2; pointer-events: none; background: transparent; user-select: none; -webkit-user-select: none; overflow: hidden; }
 .ui, .btn, button, .safety { pointer-events: auto; }
 .hidden { display: none !important; }
 

@@ -14,6 +14,8 @@ An AR zombie defense game that runs in **Chrome on Android**. Your phone camera 
    ```
 3. Open http://localhost:5173 on your laptop and press **SIMULATOR MODE**. Drag to look, **WASD** to move.
    This lets you test everything without a phone.
+   To show your laptop webcam behind the simulator, choose **WEBCAM SIMULATOR** and allow camera access.
+   The webcam is displayed locally only; it does not track movement or upload video. Use Simulator Mode if you deny camera access.
 
 ## 2. Testing in real AR on your Android phone
 WebXR only works on **HTTPS or localhost**. Pick one:

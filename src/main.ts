@@ -8,12 +8,17 @@ import { loadLayout } from './game/layout';
 import { buildOccluders } from './game/occluders';
 import { SimController } from './game/sim';
 import { XRManager } from './game/xr';
+import { startCameraPreview, stopCameraPreview } from './game/cameraPreview';
 import { Hud } from './ui/hud';
 import type { HouseLayout } from './game/types';
 
 type Mode = 'home' | 'menu' | 'edit' | 'align' | 'play' | 'over';
 
 const overlay = document.getElementById('overlay') as HTMLElement;
+const cameraPreview = document.createElement('video');
+cameraPreview.className = 'camera-preview';
+cameraPreview.setAttribute('aria-hidden', 'true');
+document.body.prepend(cameraPreview);
 
 // ---------- three.js ----------
 const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -44,6 +49,7 @@ const xr = new XRManager(renderer, overlay);
 const sim = new SimController();
 const audio = new AudioEngine();
 const player = new Player();
+let cameraStream: MediaStream | null = null;
 
 const viewCam = (): THREE.Camera => (renderer.xr.isPresenting ? renderer.xr.getCamera() : camera);
 const floorHit = (): THREE.Vector3 | null => (simulator ? sim.floorHit(camera) : xr.hit);
@@ -55,6 +61,7 @@ let playRoot: THREE.Group | null = null;
 let walls: THREE.Mesh | null = null;
 let pendingLayout: HouseLayout | null = null;
 let firing = false;
+let cameraPreviewRequestId = 0;
 
 const now = (): number => performance.now() / 1000;
 
@@ -62,6 +69,7 @@ const now = (): number => performance.now() / 1000;
 const hud: Hud = new Hud(overlay, {
   startAR: () => void startAR(),
   startSim: () => void startSim(),
+  startCameraSim: () => void startCameraSim(),
   toEdit: () => {
     mode = 'edit';
     hud.show('edit');
@@ -157,7 +165,47 @@ async function startAR(): Promise<void> {
 }
 
 async function startSim(): Promise<void> {
-  await audio.unlock();
+  const audioReady = unlockAudio();
+  beginSimulator();
+  await audioReady;
+}
+
+async function startCameraSim(): Promise<void> {
+  const requestId = ++cameraPreviewRequestId;
+  const previewReady = startCameraPreview(cameraPreview);
+  const audioReady = unlockAudio();
+  beginSimulator();
+  try {
+    const stream = await previewReady;
+    if (requestId !== cameraPreviewRequestId || !simulator) {
+      stopCameraPreview(cameraPreview, stream);
+      return;
+    }
+    cameraStream = stream;
+    cameraPreview.classList.add('active');
+  } catch (error) {
+    if (requestId !== cameraPreviewRequestId || !simulator) return;
+    const name = error instanceof DOMException ? error.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      hud.toast('Camera permission was denied. Allow camera access, or use Simulator Mode without the camera.', 6000);
+    } else {
+      hud.toast(error instanceof Error ? error.message : 'Camera preview could not start. Simulator Mode is starting without video.', 6000);
+    }
+  }
+  if (cameraStream) hud.toast('Camera preview is local only. It does not track movement or upload video.', 5000);
+  await audioReady;
+}
+
+async function unlockAudio(): Promise<void> {
+  try {
+    await audio.unlock();
+  } catch (error) {
+    console.warn('Audio could not be enabled; continuing without sound.', error);
+    hud.toast('Audio is unavailable. The simulator will continue without sound.', 5000);
+  }
+}
+
+function beginSimulator(): void {
   simulator = true;
   grid.visible = true;
   sim.attach(renderer.domElement);
@@ -170,8 +218,12 @@ function exitSession(): void {
   editor.clear();
   audio.stopAmbient();
   if (simulator) {
+    cameraPreviewRequestId++;
     simulator = false;
     grid.visible = false;
+    cameraPreview.classList.remove('active');
+    stopCameraPreview(cameraPreview, cameraStream);
+    cameraStream = null;
     mode = 'home';
     hud.show('home');
   } else {
